@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WellTrack - Your Daily Health Tracker PWA">
+    <meta name="theme-color" content="#4a0d0d">
+    <title>WellTrack App</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="iconwelltrack.png">
+</head>
+
+<body>
+
+    <header>
+        <h1>WellTrack - Your Daily Health Tracker</h1>
+    </header>
+
+    <main>
+        <div class="container">
+
+            <div class="item">
+                <label>🏃 Running (km)</label>
+                <input type="number" id="running">
+            </div>
+
+            <div class="item">
+                <label>🍽 Food (meals)</label>
+                <input type="number" id="food">
+            </div>
+
+            <div class="item">
+                <label>🛏 Sleep (hours)</label>
+                <input type="number" id="sleep">
+            </div>
+
+            <div class="item">
+                <label>💧 Water (glasses)</label>
+                <input type="number" id="water">
+            </div>
+
+            <div class="item">
+                <label>🧠 Mental Mood (1-10)</label>
+                <input type="number" id="mental">
+            </div>
+
+            <button onclick="saveData()">Save Progress</button>
+            <button onclick="loadData()">Show Progress</button>
+
+            <pre id="output"></pre>
+
+        </div>
+    </main>
+
+    <script>
+        function saveData() {
+            var d = {
+                r: document.getElementById("running").value,
+                f: document.getElementById("food").value,
+                s: document.getElementById("sleep").value,
+                w: document.getElementById("water").value,
+                m: document.getElementById("mental").value,
+                date: new Date().toLocaleDateString()
+            };
+            var list = JSON.parse(localStorage.getItem("data") || "[]");
+            list.push(d);
+            localStorage.setItem("data", JSON.stringify(list));
+            alert("Saved!");
+        }
+
+        function loadData() {
+            var list = JSON.parse(localStorage.getItem("data") || "[]");
+            var out = document.getElementById("output");
+            if (list.length === 0) {
+                out.innerHTML = "No data yet!";
+                return;
+            }
+            var t = "";
+            for (var i = 0; i < list.length; i++) {
+                t += "Entry " + (i + 1) + " - " + list[i].date + "\n";
+                t += "🏃 " + list[i].r + " km\n";
+                t += "🍽 " + list[i].f + " meals\n";
+                t += "🛏 " + list[i].s + " hours\n";
+                t += "💧 " + list[i].w + " glasses\n";
+                t += "🧠 " + list[i].m + "/10\n\n";
+            }
+            out.innerHTML = t;
+        }
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service_workker.js")
+                .then(function() { console.log("OK"); })
+                .catch(function(e) { console.log("Fail", e); });
+        }
+    </script>
+</body>
+</html>
+
